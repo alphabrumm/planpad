@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     /* ==================================================
        Grundlagen
        ================================================== */
-    const VERSION = '1.48.4';
+    const VERSION = '1.49.0';
     let kvWarned = false;
     kv.onError(() => {
         if (kvWarned) return;
@@ -4344,7 +4344,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             foot.appendChild(b);
         };
         act('edit', 'Umbenennen', renamePlan);   // „Klasse anlegen“ steht im Menü ☰
-        act('link', readProbe()[currentPlanId] ? 'Probe-Verbindung' : 'Mit Probe verbinden', probeDialog);
+        const pc = readProbe()[currentPlanId];
+        act('link', pc ? (pc.paused ? 'Probe-Verbindung (pausiert)' : 'Probe-Verbindung') : 'Mit Probe verbinden', probeDialog);
         menu.appendChild(foot);
         document.body.appendChild(menu);
         const r = btn.getBoundingClientRect();
@@ -5083,6 +5084,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (withNotes) payload.notesByPlan = notesByPlan;
         const globals = readGlobalReminders();
         if (withNotes && globals.length) payload.globalReminders = globals;
+        // Probe-Verbindungen mitsichern (beim Einlesen pausiert, bis sie auf dem Gerät aktiviert werden)
+        const probeAll = readProbe();
+        const probeOut = {};
+        keys.forEach(k => { const c = plans[k] && probeAll[plans[k].id]; const ok = c && probeConnOf(c); if (ok) probeOut[k] = { ...ok, since: c.since || null }; });
+        if (Object.keys(probeOut).length) payload.probeByPlan = probeOut;
         const base = names && keys.length === 1 ? `planpad_${fileSafe(keys[0])}` : 'planpad_alle-klassen';
         const filename = `${base}${withPhotos ? '_mit-fotos' : ''}${withNotes ? '_mit-notizen' : ''}${password ? '_passwort' : ''}_${dateStamp()}.json`;
 
@@ -5318,7 +5324,21 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderNotes();
         refreshMarks();
         if (demo) return;
+        // Probe-Verbindungen aus der Datei: pausiert übernehmen (eine aktive Verbindung bleibt unangetastet)
+        let probeCount = 0;
+        if (data.probeByPlan && typeof data.probeByPlan === 'object') {
+            const now = readProbe();
+            Object.entries(data.probeByPlan).forEach(([planName, c]) => {
+                const t = targetOf[planName];
+                const ok = t && c && probeConnOf(c);
+                if (!ok || (now[t.id] && !now[t.id].paused)) return;
+                now[t.id] = { ...ok, since: c.since || null, paused: true };
+                probeCount++;
+            });
+            if (probeCount) writeProbe(now);
+        }
         showToast(`${countText(importedNames.length, 'Klasse', 'Klassen')} geöffnet` + (photoCount ? ` – ${photoCount} Fotos` : '') + (noteCount ? ` – ${noteCount} Notizen` : '') + ' übernommen. Zu finden im Menü unter „Klassen“.', 'ok', 4000);
+        if (probeCount) setTimeout(() => showToast(`${countText(probeCount, 'Probe-Verbindung', 'Probe-Verbindungen')} übernommen – pausiert. Einschalten: Klassen-Menü → „Probe-Verbindung (pausiert)“.`, 'info', 6500), 4200);
         renderPlanHeader();
     }
     /**
@@ -6147,6 +6167,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12);
         return JSON.stringify({ v: 1, e: pB64(await C.exportKey('spki', eph.publicKey)), d: pB64(o) });
     }
+    /** gültige Verbindungsdaten (aus dem Code oder aus einer Sicherungsdatei) – sonst null */
+    function probeConnOf(o) {
+        try {
+            const u = new URL(o.u);
+            if (!(u.protocol === 'https:' || u.hostname === 'localhost') || !/drop\.php$/.test(u.pathname) || !/^[A-Za-z0-9_-]{20,64}$/.test(o.t) || !/^[A-Za-z0-9+/=]{80,200}$/.test(o.k)) return null;
+            return { u: u.href, t: o.t, k: o.k, c: String(o.c || '').slice(0, 60) };
+        } catch { return null; }
+    }
     /** Code aus Probe: „PROBE1.“ + Base64url(JSON { v, u: Adresse der Ablage, t: Token, k: öffentlicher Schlüssel, c: Klasse }) */
     function parseProbeCode(s) {
         const m = String(s || '').trim().match(/PROBE1\.([A-Za-z0-9_-]+)/); if (!m) return null;
@@ -6176,7 +6204,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     async function probeSync(planId, force = false) {
         if (!planId || probeBusy) return null;
         let all; try { all = readProbe(); } catch { return null; }
-        const conn = all[planId]; if (!conn) return null;
+        const conn = all[planId]; if (!conn || conn.paused) return null;     // aus Sicherung übernommen: erst aktivieren
         if (!navigator.onLine && !force) return null;
         const items = probeItems(planId);
         const hash = pB64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(items))));
@@ -6211,6 +6239,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 Verschlüsselt für dein Probe-Konto, nur in eine Richtung. Jetzt ${countText(n, 'Note', 'Noten')}.`, 'Verbinden')) return;
             const now = readProbe(); now[currentPlanId] = { ...c, since: Date.now() }; writeProbe(now);
             await probeSync(currentPlanId, true);
+            return;
+        }
+        if (conn.paused) {
+            // aus einer Sicherungsdatei übernommen: erst bewusst auf diesem Gerät einschalten
+            const n = probeItems(currentPlanId).length;
+            const v = await sheet({
+                title: 'Probe-Verbindung pausiert',
+                text: `„${currentName}“ war in der Sicherung mit der Probe-Klasse „${conn.c}“ verbunden. Auf diesem Gerät ist die Verbindung pausiert – es wird nichts gesendet.`,
+                buttons: [{ label: 'Entfernen', value: 'off', kind: 'danger' }, { label: 'Schließen', value: null }, { label: 'Auf diesem Gerät aktivieren', value: 'on', kind: 'primary' }]
+            });
+            if (v === 'on' && await ui.confirm('Auf diesem Gerät aktivieren?', `Ist „${currentName}“ noch auf einem anderen Gerät mit Probe verbunden? Dann trenne die Verbindung dort zuerst – sonst überschreiben sich die Geräte gegenseitig.
+Nach dem Aktivieren schickt PlanPad den Notenstand dieses Geräts an Probe (jetzt ${countText(n, 'Note', 'Noten')}).`, 'Aktivieren')) {
+                const now = readProbe();
+                if (now[currentPlanId]) { delete now[currentPlanId].paused; delete now[currentPlanId].hash; now[currentPlanId].since = Date.now(); writeProbe(now); }
+                await probeSync(currentPlanId, true);
+            }
+            if (v === 'off' && await ui.confirm('Pausierte Verbindung entfernen?', 'Die Klasse ist danach nicht mehr mit Probe verbunden. Mit einem neuen Code aus Probe kannst du sie jederzeit wieder verbinden.', 'Entfernen', true)) {
+                const now = readProbe(); delete now[currentPlanId]; writeProbe(now); showToast('Pausierte Probe-Verbindung entfernt.', 'info', 2500);
+            }
             return;
         }
         const when = t => t ? new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–';

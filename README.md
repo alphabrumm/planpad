@@ -49,6 +49,15 @@ Touchfreundlicher Sitzplan-Editor für den Unterricht. Gestaltung angelehnt an J
 - Gespeichert (verschlüsselt wie alles andere) unter `planpad.probe` = `{ Klassen-ID: { u, t, k, c, since, last, hash } }`;
   nicht in Sicherungsdateien. Ohne Verbindung baut PlanPad nie eine Netzverbindung auf (außer zum Laden der App).
 
+## Neu in 1.49.0 – Probe-Verbindungen in der Sicherung
+
+- Sicherungsdateien enthalten die Probe-Verbindungen der gesicherten Klassen (`probeByPlan`: Adresse, Token,
+  öffentlicher Schlüssel, Probe-Klasse – wie die ganze Datei verschlüsselt).
+- Beim Einlesen werden sie **pausiert** übernommen (`paused: true`): PlanPad sendet nichts. Klassen-Menü →
+  „Probe-Verbindung (pausiert)“ → „Auf diesem Gerät aktivieren“ (Rückfrage: auf einem anderen Gerät zuerst trennen,
+  sonst überschreiben sich die Geräte) → danach wird der Stand dieses Geräts gesendet. Oder „Entfernen“.
+- Eine auf dem Gerät aktive Verbindung wird beim Einlesen nicht angetastet.
+
 ## Neu in 1.48.0 – iPadOS-Fenster
 
 - 13-Zoll-iPads (Bildschirm 1366×1024 bzw. 1376×1032 Punkte, erkannt im Kopf-Skript von index.html → Klasse
