@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     /* ==================================================
        Grundlagen
        ================================================== */
-    const VERSION = '1.49.0';
+    const VERSION = '1.49.1';
     let kvWarned = false;
     kv.onError(() => {
         if (kvWarned) return;
@@ -8258,9 +8258,29 @@ Neue und geänderte Noten gehen von selbst an Probe, sobald das Gerät online is
     async function deleteAllData(skipConfirm = false) {
         const plans = readPlans();
         const planCount = Object.keys(plans).length;
-        if (!skipConfirm && !await ui.confirm('Alle Daten löschen?',
-            `${countText(planCount, 'Klasse', 'Klassen')} (mit allen Sitzplänen), ${countText(totalFaceCount(), 'Foto', 'Fotos')} und ${countText(totalNoteCount(), 'Notiz', 'Notizen')} werden von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.\nTipp: Vorher bei Bedarf „Alle Klassen als Datei sichern“.`,
-            'Alles löschen', true)) return false;
+        if (!skipConfirm) {
+            // 1) Gibt es eine Sicherheitskopie?
+            if (planCount) {
+                const backup = await sheet({
+                    title: 'Gibt es eine Sicherheitskopie?',
+                    text: 'Hast Du Deine Klassen vorher mit „Alle Klassen als Datei sichern“ gesichert? Ohne Sicherungsdatei sind die Daten nach dem Löschen endgültig weg.',
+                    buttons: [
+                        { label: 'Abbrechen', value: null },
+                        { label: 'Jetzt sichern', value: 'save' },
+                        { label: 'Ja, Sicherung vorhanden', value: 'yes', kind: 'primary' }
+                    ]
+                });
+                if (backup === 'save') { await exportPlans(null); return false; }
+                if (backup !== 'yes') return false;
+            }
+            // 2) Was genau gelöscht wird
+            if (!await ui.confirm('Alle Daten löschen?',
+                `${countText(planCount, 'Klasse', 'Klassen')} (mit allen Sitzplänen), ${countText(totalFaceCount(), 'Foto', 'Fotos')} und ${countText(totalNoteCount(), 'Notiz', 'Notizen')} werden von diesem Gerät gelöscht – ebenso Erinnerungen und Probe-Verbindungen. Das lässt sich nicht rückgängig machen.`,
+                'Weiter', true)) return false;
+            // 3) Letzte Bestätigung
+            if (!await ui.confirm('Wirklich alles löschen?', 'Letzte Rückfrage: Danach ist PlanPad auf diesem Gerät leer.',
+                'Ja, ich bin mir sicher, was ich tue – alles löschen', true)) return false;
+        }
         noteForm = null;
         noteStudent = null;
         namesSession = null;

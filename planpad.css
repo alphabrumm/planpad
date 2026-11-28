@@ -2066,3 +2066,7 @@ html.pp-locked, html.pp-locked body { overflow: hidden; }
 :root.pp-windowed #menu-btn { margin-left: 44px; }
 :root.pp-windowed .pp-drawer { padding-top: 17px; }
 :root.pp-ipad13.pp-windowed .pp-drawer { padding-top: 17px; }
+
+/* lange Button-Texte in Dialogen dürfen umbrechen (z. B. „Ja, ich bin mir sicher … – alles löschen“) */
+.pp-sheet-buttons { flex-wrap: wrap; }
+.pp-sheet-buttons .pp-btn { white-space: normal; text-align: center; line-height: 1.25; padding-top: 8px; padding-bottom: 8px; max-width: 100%; }
