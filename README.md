@@ -52,7 +52,7 @@ Touchfreundlicher Sitzplan-Editor für den Unterricht. Gestaltung angelehnt an J
 ## Neu in 1.48.0 – iPadOS-Fenster
 
 - 13-Zoll-iPads (Bildschirm 1366×1024 bzw. 1376×1032 Punkte, erkannt im Kopf-Skript von index.html → Klasse
-  `pp-ipad13` am `<html>`): oben 15 px frei für die Menüleiste von iPadOS (auch Menü-Schublade und Sperrbildschirm).
+  `pp-ipad13` am `<html>`): oben 8 px frei für die Menüleiste von iPadOS (auch Menü-Schublade und Sperrbildschirm).
 - Fenstermodus (Fensterbreite ≠ Bildschirmbreite → `pp-windowed`): Burger-Menü um eine Knopfbreite (44 px) nach
   rechts, damit die Ampel-Buttons es nicht verdecken. Wird bei Größenänderung und Drehen neu geprüft.
 

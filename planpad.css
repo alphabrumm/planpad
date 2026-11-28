@@ -2055,11 +2055,11 @@ html.pp-locked, html.pp-locked body { overflow: hidden; }
 .pp-merge-add input { width: 20px; height: 20px; }
 
 /* iPadOS-Fenster
-   13-Zoll-iPad: oben 15 px frei für die Menüleiste von iPadOS.
+   13-Zoll-iPad: oben 8 px frei für die Menüleiste von iPadOS.
    Fenstermodus (nicht Vollbild): Burger-Menü um eine Knopfbreite nach rechts, damit die Ampel-Buttons es nicht verdecken. */
-:root.pp-ipad13 .pp-app { padding-top: calc(env(safe-area-inset-top) + 15px); }
-:root.pp-ipad13 .pp-drawer { padding-top: 15px; }
-:root.pp-ipad13 .pp-lock { padding-top: max(39px, calc(env(safe-area-inset-top) + 15px)); }
+:root.pp-ipad13 .pp-app { padding-top: calc(env(safe-area-inset-top) + 8px); }
+:root.pp-ipad13 .pp-drawer { padding-top: 8px; }
+:root.pp-ipad13 .pp-lock { padding-top: max(32px, calc(env(safe-area-inset-top) + 8px)); }
 :root.pp-windowed #menu-btn { margin-left: 44px; }
 :root.pp-windowed .pp-drawer { padding-top: 17px; }
-:root.pp-ipad13.pp-windowed .pp-drawer { padding-top: 20px; }
+:root.pp-ipad13.pp-windowed .pp-drawer { padding-top: 17px; }
