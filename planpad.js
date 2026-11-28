@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     /* ==================================================
        Grundlagen
        ================================================== */
-    const VERSION = '1.48.2';
+    const VERSION = '1.48.3';
     let kvWarned = false;
     kv.onError(() => {
         if (kvWarned) return;
