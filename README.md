@@ -49,6 +49,13 @@ Touchfreundlicher Sitzplan-Editor für den Unterricht. Gestaltung angelehnt an J
 - Gespeichert (verschlüsselt wie alles andere) unter `planpad.probe` = `{ Klassen-ID: { u, t, k, c, since, last, hash } }`;
   nicht in Sicherungsdateien. Ohne Verbindung baut PlanPad nie eine Netzverbindung auf (außer zum Laden der App).
 
+## Neu in 1.48.0 – iPadOS-Fenster
+
+- 13-Zoll-iPads (Bildschirm 1366×1024 bzw. 1376×1032 Punkte, erkannt im Kopf-Skript von index.html → Klasse
+  `pp-ipad13` am `<html>`): oben 30 px frei für die Menüleiste von iPadOS (auch Menü-Schublade und Sperrbildschirm).
+- Fenstermodus (Fensterbreite ≠ Bildschirmbreite → `pp-windowed`): Burger-Menü um zwei Knopfbreiten (88 px) nach
+  rechts, damit die Ampel-Buttons es nicht verdecken. Wird bei Größenänderung und Drehen neu geprüft.
+
 ## Neu in 1.47.0
 
 - **Klasse in der Namensliste:** „Nachname, Vorname, Klasse“ – der dritte Wert ist die Klasse (ohne Nachnamen:

@@ -24,8 +24,22 @@
             var a = localStorage.getItem("planpad.accent");
             if (a && a !== "blau") document.documentElement.dataset.accent = a;
         } catch (e) { }
+        // iPadOS-Fenster: 13-Zoll-iPad (Platz für die Menüleiste) und Fenstermodus (Ampel-Buttons oben links)
+        (function () {
+            function frame() {
+                var d = document.documentElement, ua = navigator.userAgent;
+                var ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+                var long = Math.max(screen.width, screen.height), short = Math.min(screen.width, screen.height);
+                d.classList.toggle("pp-ipad13", ipad && long >= 1366);      // 13″: 1366×1024 (Air) bzw. 1376×1032 (Pro)
+                var full = Math.abs(innerWidth - long) < 12 || Math.abs(innerWidth - short) < 12;
+                d.classList.toggle("pp-windowed", ipad && !full);
+            }
+            frame();
+            addEventListener("resize", frame);
+            addEventListener("orientationchange", function () { setTimeout(frame, 300); });
+        })();
     </script>
-    <link rel="stylesheet" href="planpad.css?v=1.47.4">
+    <link rel="stylesheet" href="planpad.css?v=1.48.0">
 </head>
 
 <body>
@@ -242,13 +256,13 @@
                 <p class="pp-about"><b>Schuljahresende:</b> Alle Klassen, Fotos, Notizen und Sicherungsdateien müssen am Ende des Schuljahres gelöscht werden. PlanPad erinnert einmal pro Schuljahr daran.</p>
                 <p class="pp-about">Tipp fürs iPad: Teilen → „Zum Home-Bildschirm“. Dann läuft PlanPad auch offline,
                     und Safari löscht die gespeicherten Daten nicht nach längerer Nichtnutzung.</p>
-                <p class="pp-version">Version 1.47.4 · Schrift: Atkinson Hyperlegible (SIL OFL)</p>
+                <p class="pp-version">Version 1.48.0 · Schrift: Atkinson Hyperlegible (SIL OFL)</p>
             </div>
         </aside>
     </div>
 
-    <script src="planpad-lock.js?v=1.47.4"></script>
-    <script src="planpad.js?v=1.47.4"></script>
+    <script src="planpad-lock.js?v=1.48.0"></script>
+    <script src="planpad.js?v=1.48.0"></script>
 </body>
 
 </html>
