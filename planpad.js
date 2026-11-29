@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     /* ==================================================
        Grundlagen
        ================================================== */
-    const VERSION = '1.49.1';
+    const VERSION = '1.50.0';
     let kvWarned = false;
     kv.onError(() => {
         if (kvWarned) return;
@@ -1686,6 +1686,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Während „A–B“ aktiv ist: Nachname (oben) und Vorname (unten) auf den Tischen
     function sortLabels() { const st = currentSeating(); return Boolean(st && st.orderBase); }
+    /** A–B-Ansicht aktiv nach Alter sortiert? */
+    function sortedByAge() { const st = currentSeating(); return Boolean(st && st.orderBase && st.orderKey === 'age'); }
     function firstNameOf(name) {
         let n = String(name).replace(/ \(\d+\)$/, '');
         const last = lastNames[name];
@@ -1761,6 +1763,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     let labelMode = false;
     function refreshSeatLabels() {
         labelMode = sortLabels();
+        classroom.classList.toggle('is-ordered', labelMode);     // A–B: Auge und Notizpunkt ausblenden
+        renderBdayList();
         document.querySelectorAll('.classroom .square').forEach(sq => { if (sq.dataset.student) setSeat(sq, sq.dataset.student); });
         updateAttend();
     }
@@ -1818,6 +1822,15 @@ document.addEventListener('DOMContentLoaded', async () => {
                 a.textContent = age;
                 a.title = `${age} Jahre`;
                 sq.appendChild(a);
+            }
+            if (sortLabels() && sortedByAge() && pupils[name] && pupils[name].birth) {
+                // nach Alter sortiert: Geburtsdatum oben am Tisch (TT.MM.JJ)
+                const [y, m, d] = pupils[name].birth.split('-');
+                const bd = document.createElement('span');
+                bd.className = 'seat-bdate';
+                bd.textContent = `${d}.${m}.${y.slice(2)}`;
+                bd.title = `Geburtstag: ${d}.${m}.${y}`;
+                sq.appendChild(bd);
             }
             if (showCls) {
                 const c = document.createElement('span');
@@ -2543,7 +2556,34 @@ document.addEventListener('DOMContentLoaded', async () => {
         const b = e.target.closest('button[data-by]');
         if (b) setOrderKey(b.dataset.by);           // auch erneut antippen: neu anordnen
     });
+    /* A–B nach Alter: links neben den Tischen alle Geburtstage nach Monaten (Januar zuerst) */
+    function renderBdayList() {
+        const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+        const el = $('bday-list');
+        if (!el) return;
+        const kids = sortedByAge() ? students.filter(n => pupils[n] && pupils[n].birth) : [];
+        const show = kids.length > 0;
+        if (el.hidden === !show && !show) return;
+        el.hidden = !show;
+        roomScroll.closest('.pp-pane-room')?.classList.toggle('has-bdaylist', show);
+        if (!show) { el.textContent = ''; scheduleResize(); return; }
+        const today = pToday().slice(5);
+        const rows = kids.map(n => ({ n, md: pupils[n].birth.slice(5) })).sort((a, b) => a.md.localeCompare(b.md) || a.n.localeCompare(b.n, 'de'));
+        let html = '<h3>Geburtstage</h3>';
+        MONTHS.forEach((mon, i) => {
+            const mm = String(i + 1).padStart(2, '0');
+            const inMonth = rows.filter(r => r.md.startsWith(mm));
+            if (!inMonth.length) return;
+            html += `<h4>${mon}</h4><ul>` + inMonth.map(r => {
+                const [m2, d2] = r.md.split('-');
+                return `<li${r.md === today ? ' class="is-today"' : ''}><span>${escapeHtml(r.n)}</span><span>${d2}.${m2}.</span></li>`;
+            }).join('') + '</ul>';
+        });
+        if (el.innerHTML !== html) el.innerHTML = html;
+        scheduleResize();
+    }
     function renderSortBar() {
+        renderBdayList();
         if (!sortBarEl) return;
         const st = currentSeating();
         const show = Boolean(st && st.orderBase) && (hasAges() || hasClasses());

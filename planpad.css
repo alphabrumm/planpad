@@ -1941,7 +1941,7 @@ html.pp-locked, html.pp-locked body { overflow: hidden; }
 .pp-welcome-choice.is-primary span { color: var(--accent-ink); opacity: .9; }
 .pp-welcome-choice:active { transform: translateY(1px); }
 .pp-demo-bar {
-    position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30;   /* unter Menü und Dialogen */
+    position: fixed; left: max(12px, env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30;   /* unter Menü und Dialogen */
     display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px;
     background: var(--marker); color: var(--marker-ink); border-radius: 999px; box-shadow: var(--shadow-lg); font-size: 14.5px;
 }
@@ -2070,3 +2070,37 @@ html.pp-locked, html.pp-locked body { overflow: hidden; }
 /* lange Button-Texte in Dialogen dürfen umbrechen (z. B. „Ja, ich bin mir sicher … – alles löschen“) */
 .pp-sheet-buttons { flex-wrap: wrap; }
 .pp-sheet-buttons .pp-btn { white-space: normal; text-align: center; line-height: 1.25; padding-top: 8px; padding-bottom: 8px; max-width: 100%; }
+
+/* A–B-Ansicht: Auge und Notizpunkt ausblenden; Torte nach rechts oben; Geburtsdatum oben mittig (nach Alter) */
+.classroom.is-ordered .seat-eye { display: none; }
+.classroom.is-ordered .square.has-notes::after { display: none; }
+.classroom.is-ordered .seat-cake { left: auto; right: 2px; transform: none; }
+.seat-bdate {
+    position: absolute; top: 3px; left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: none;
+    font-size: 10px; font-weight: 700; line-height: 1; padding: 2px 5px; border-radius: 5px; white-space: nowrap;
+    background: var(--surface-2); color: var(--ink-2);
+}
+.square.has-photo .seat-bdate { background: rgba(255, 255, 255, .88); color: #2A2F3A; }
+.hide-photos .square .seat-bdate { background: var(--surface-2); color: var(--ink-2); }
+@media print { .seat-bdate { display: none !important; } }
+.presenting .seat-bdate { display: none; }
+
+/* Geburtstagsliste links neben den Tischen */
+.pp-room-body { flex: 1; min-height: 0; display: flex; }
+.pp-room-body > .pp-room-scroll { flex: 1; min-width: 0; }
+.pp-bdaylist {
+    flex: none; width: 150px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    border-right: 1px solid var(--line); background: var(--surface); padding: 10px 10px 16px; font-size: 13px;
+}
+.pp-bdaylist[hidden] { display: none; }
+.pp-bdaylist h3 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); }
+.pp-bdaylist h4 { margin: 10px 0 3px; font-size: 13px; color: var(--accent); }
+.pp-bdaylist ul { list-style: none; margin: 0; padding: 0; }
+.pp-bdaylist li { display: flex; justify-content: space-between; gap: 6px; padding: 2px 0; line-height: 1.3; }
+.pp-bdaylist li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-bdaylist li span:last-child { color: var(--ink-2); font-variant-numeric: tabular-nums; flex: none; }
+.pp-bdaylist li.is-today { font-weight: 700; color: #C2255C; }
+.presenting .pp-bdaylist { display: none; }
+@media print { .pp-bdaylist { display: none !important; } }
+/* Geburtstagskind (Torte rechts oben): Datum links oben, damit nichts überlappt */
+.square .seat-cake ~ .seat-bdate { left: 3px; transform: none; }

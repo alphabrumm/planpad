@@ -49,6 +49,15 @@ Touchfreundlicher Sitzplan-Editor für den Unterricht. Gestaltung angelehnt an J
 - Gespeichert (verschlüsselt wie alles andere) unter `planpad.probe` = `{ Klassen-ID: { u, t, k, c, since, last, hash } }`;
   nicht in Sicherungsdateien. Ohne Verbindung baut PlanPad nie eine Netzverbindung auf (außer zum Laden der App).
 
+## Neu in 1.50.0 – Geburtstage in der A–B-Ansicht
+
+- A–B-Ansicht: Auge (Beobachten) und gelber Notizpunkt werden ausgeblendet (`.classroom.is-ordered`); die Torte
+  sitzt dort oben rechts.
+- Nach Alter sortiert: Geburtsdatum oben mittig auf dem Tisch (TT.MM.JJ; beim Geburtstagskind links, neben der Torte)
+  und links neben den Tischen eine schmale Liste „Geburtstage“: Monate ab Januar als Überschrift, darunter
+  Anzeigename und TT.MM.; das heutige Geburtstagskind hervorgehoben. Nicht beim Präsentieren und nicht im Druck.
+- Demo-Hinweis jetzt unten links (verdeckte sonst den Sortier-Umschalter neben dem Pult).
+
 ## Neu in 1.49.0 – Probe-Verbindungen in der Sicherung
 
 - Sicherungsdateien enthalten die Probe-Verbindungen der gesicherten Klassen (`probeByPlan`: Adresse, Token,
