@@ -49,6 +49,11 @@ Touchfreundlicher Sitzplan-Editor für den Unterricht. Gestaltung angelehnt an J
 - Gespeichert (verschlüsselt wie alles andere) unter `planpad.probe` = `{ Klassen-ID: { u, t, k, c, since, last, hash } }`;
   nicht in Sicherungsdateien. Ohne Verbindung baut PlanPad nie eine Netzverbindung auf (außer zum Laden der App).
 
+## 1.50.1
+
+- Anwesenheit „20/21 anwesend“: Bezug sind jetzt die Kinder, die im aktuellen Sitzplan an einem Tisch sitzen
+  (z. B. halbe Klasse an manchen Tagen), nicht mehr die ganze Namensliste. Sitzt niemand, ist die Anzeige aus.
+
 ## Neu in 1.50.0 – Geburtstage in der A–B-Ansicht
 
 - A–B-Ansicht: Auge (Beobachten) und gelber Notizpunkt werden ausgeblendet (`.classroom.is-ordered`); die Torte

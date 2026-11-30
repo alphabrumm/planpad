@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     /* ==================================================
        Grundlagen
        ================================================== */
-    const VERSION = '1.50.0';
+    const VERSION = '1.50.1';
     let kvWarned = false;
     kv.onError(() => {
         if (kvWarned) return;
@@ -1501,6 +1501,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     /** Markierungen aktualisieren (sitzt schon / ausgewählt). */
     function refreshMarks() {
+        if (typeof updateAttend === 'function') try { updateAttend(); } catch { /* beim Start noch nicht bereit */ }
         // Ablage aktuell halten: hat sich die Menge der Kinder ohne Platz geändert?
         const key = unseatedStudents().join('\u0000') + '|' + students.length;
         if (key !== trayKey) { renderStudentList(); return; }
@@ -2518,10 +2519,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     classroom.appendChild(attendEl);
     function updateAttend() {
         if (!attendEl) return;
-        const total = students.length;
-        if (!total || !teacherEl) { attendEl.hidden = true; if (sortBarEl) sortBarEl.hidden = true; return; }
+        if (!students.length || !teacherEl) { attendEl.hidden = true; if (sortBarEl) sortBarEl.hidden = true; return; }
+        // Bezug: Kinder, die in diesem Sitzplan an einem Tisch sitzen (z. B. halbe Klasse an manchen Tagen)
+        const kids = new Set([...classroom.querySelectorAll('.square[data-student]')].map(sq => sq.dataset.student).filter(Boolean));
+        const total = kids.size;
+        if (!total) { attendEl.hidden = true; return; }
         const t = todayIso();
-        const kids = new Set(students);
         const missing = new Set(absences.filter(a => a.date === t && !a.to && kids.has(a.name)).map(a => a.name)).size;
         const present = total - missing;
         attendEl.innerHTML = `<b>${present}</b>/${total} anwesend`;
