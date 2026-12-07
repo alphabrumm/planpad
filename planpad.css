@@ -2104,3 +2104,38 @@ html.pp-locked, html.pp-locked body { overflow: hidden; }
 @media print { .pp-bdaylist { display: none !important; } }
 /* Geburtstagskind (Torte rechts oben): Datum links oben, damit nichts überlappt */
 .square .seat-cake ~ .seat-bdate { left: 3px; transform: none; }
+
+/* Mini-Welcome nach einer Doppelstunde */
+.pp-sheet.pp-sheet-welcome { max-width: 760px; max-height: 90vh; }
+.pp-welcome-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: var(--text-muted, #666); font-size: 14px; margin-bottom: 6px; }
+.pp-welcome-names { display: inline-flex; align-items: center; gap: 6px; }
+.pp-welcome-names svg { width: 16px; height: 16px; }
+.pp-welcome h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted, #666); margin: 14px 0 6px; }
+.pp-welcome-remrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--surface-2, rgba(0,0,0,.04)); margin-bottom: 6px; }
+.pp-welcome-remrow.is-due { box-shadow: inset 3px 0 0 var(--accent); }
+.pp-welcome-remrow > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pp-welcome-remrow small { font-size: 12.5px; color: var(--text-muted, #666); }
+.pp-welcome-remrow.is-done { opacity: .5; }
+.pp-welcome-remrow.is-done b { text-decoration: line-through; }
+.pp-rem-tag.is-class { background: rgba(0,0,0,.07); color: inherit; }
+.pp-welcome-tiles { columns: 3 170px; column-gap: 10px; }
+.pp-welcome-tile {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%;
+    break-inside: avoid; margin: 0 0 10px; padding: 12px 14px; border-radius: 16px;
+    border: 1px solid var(--border, rgba(0,0,0,.12)); background: var(--surface); color: inherit;
+    font: inherit; text-align: left; cursor: pointer; position: relative;
+}
+.pp-welcome-tile:active { transform: scale(.98); }
+.pp-welcome-tile.is-current { border-color: var(--accent); }
+.pp-welcome-tname { font-weight: 700; font-size: 17px; display: flex; align-items: center; gap: 6px; padding-right: 16px; }
+.pp-welcome-cake svg { width: 18px; height: 18px; color: #e0679a; }
+.pp-welcome-cur { font-size: 11.5px; font-weight: 700; color: var(--accent); }
+.pp-welcome-att, .pp-welcome-unread { font-size: 13px; color: var(--text-muted, #666); }
+.pp-welcome-tile.has-unread::after {
+    content: ''; position: absolute; top: 14px; right: 14px; width: 11px; height: 11px;
+    border-radius: 50%; background: #f5c518; box-shadow: 0 0 0 2px var(--surface);
+}
+.pp-welcome-kids { display: none; flex-direction: column; gap: 1px; font-size: 13.5px; }
+.pp-welcome-kids .is-more { color: var(--text-muted, #666); font-style: italic; }
+.pp-welcome.show-names .pp-welcome-kids { display: flex; }
+.pp-sheet-layer:has(.pp-sheet-welcome) { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }

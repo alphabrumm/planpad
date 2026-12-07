@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     /* ==================================================
        Grundlagen
        ================================================== */
-    const VERSION = '1.50.1';
+    const VERSION = '1.51.0';
     let kvWarned = false;
     kv.onError(() => {
         if (kvWarned) return;
@@ -425,6 +425,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             };
             document.addEventListener('keydown', onKey, true);
             layer.addEventListener('click', e => { if (e.target === layer) finish(null); });
+            if (typeof opts.bind === 'function') opts.bind(finish);      // Inhalt darf den Dialog selbst schließen
 
             layer.appendChild(box);
             document.body.appendChild(layer);
@@ -1746,16 +1747,18 @@ document.addEventListener('DOMContentLoaded', async () => {
      * Geburtstag: heute → { kind: 'today' }; lag er seit dem letzten Schultag am Wochenende
      * oder in den Ferien → { kind: 'past', day } (Torte ausgegraut, am ersten Schultag danach)
      */
-    function birthdayState(name) {
-        const p = pupils[name];
+    function birthdayState(name) { return birthdayStateOf(pupils[name], name); }
+    /** wie birthdayState, aber für beliebige Stammdaten (z. B. andere Klassen im Mini-Welcome) */
+    function birthdayStateOf(p, name = null) {
         if (!p || !p.birth) return null;
         const t = pToday();
-        if (bdayOn(p.birth, t)) return { kind: 'today', day: t, age: pupilAge(name, t) };
+        const ageOf = d => (name && pupils[name] === p ? pupilAge(name, d) : null);
+        if (bdayOn(p.birth, t)) return { kind: 'today', day: t, age: ageOf(t) };
         if (!schoolDaySafe(t)) return null;
         for (let k = 1; k <= 80; k++) {
             const d = pShift(t, -k);
             if (schoolDaySafe(d)) break;
-            if (bdayOn(p.birth, d)) return { kind: 'past', day: d, age: pupilAge(name, t) };
+            if (bdayOn(p.birth, d)) return { kind: 'past', day: d, age: ageOf(t) };
         }
         return null;
     }
@@ -2528,6 +2531,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const missing = new Set(absences.filter(a => a.date === t && !a.to && kids.has(a.name)).map(a => a.name)).size;
         const present = total - missing;
         attendEl.innerHTML = `<b>${present}</b>/${total} anwesend`;
+        logLesson(present, total);
         attendEl.classList.toggle('is-missing', missing > 0);
         attendEl.setAttribute('aria-label', `${present} von ${total} Schüler:innen anwesend`);
         attendEl.hidden = false;
@@ -4220,6 +4224,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         saveDraft();
         currentName = name;
         selectPlan(plan.id);
+        setAnchor(plan.id);             // Mini-Welcome: Zeitstempel „Klasse geöffnet“
         noteStudent = null;
         loadClass(plan);
         // Klassenwechsel (Dropdown oder Menü): immer die Notizen-Ansicht – die Standardansicht
@@ -4258,6 +4263,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         resetHistory();
         app.classList.add('is-editing-names');
         saveCurrentPlan(true);
+        setAnchor();
         closeDrawer();
         studentInput.focus();
     }
@@ -8080,6 +8086,169 @@ Neue und geänderte Noten gehen von selbst an Probe, sobald das Gerät online is
         renderReminderBadge();
     }
 
+    /* ----- Mini-Welcome: nach einer Doppelstunde (95 min) Überblick über Erinnerungen und Klassen ----- */
+    const KEY_SESSION = 'planpad.session';      // { planId, start }: wann die aktuelle Klasse geöffnet wurde
+    const KEY_LESSONS = 'planpad.lessons';      // planId → { day, present, total }: Anwesenheit der letzten Stunde
+    const KEY_USED = 'planpad.lastUsed';        // planId → Zeitpunkt, zuletzt geöffnet (Reihenfolge der Kacheln)
+    const WELCOME_MS = 95 * 60e3;
+    const readJ = (k, d) => { try { const v = JSON.parse(kv.get(k) || 'null'); return v == null ? d : v; } catch { return d; } };
+    function setAnchor(planId = currentPlanId) {
+        if (!planId) return;
+        const now = Date.now();
+        try {
+            kv.set(KEY_SESSION, JSON.stringify({ planId, start: now }));
+            const u = readJ(KEY_USED, {}); u[planId] = now; kv.set(KEY_USED, JSON.stringify(u));
+        } catch { /* egal */ }
+    }
+    function logLesson(present, total) {
+        if (!currentPlanId || lock.isDemo()) return;
+        try {
+            const all = readJ(KEY_LESSONS, {});
+            const d = todayIso();
+            const cur = all[currentPlanId];
+            if (cur && cur.day === d && cur.present === present && cur.total === total) return;
+            all[currentPlanId] = { day: d, present, total };
+            kv.set(KEY_LESSONS, JSON.stringify(all));
+        } catch { /* egal */ }
+    }
+    let welcomeOpen = false;
+    function welcomeDue() {
+        if (lock.isDemo() || !currentPlanId || welcomeOpen) return false;
+        if (app.classList.contains('presenting')) return false;            // am Beamer nie
+        const ses = readJ(KEY_SESSION, null);
+        if (!ses || !ses.start) { setAnchor(); return false; }            // erstes Mal: nur Zeitstempel setzen
+        return Date.now() - ses.start >= WELCOME_MS;
+    }
+    /** offene Erinnerungen der Klassen (aktuelle aus dem Speicher, andere aus den Plänen) */
+    function classReminderList() {
+        const plans = readPlans();
+        const out = [];
+        Object.entries(plans).forEach(([name, pl]) => {
+            const list = pl.id === currentPlanId ? reminders : normReminders(pl.reminders);
+            list.filter(r => !r.done).forEach(r => out.push({ r, planName: name, planId: pl.id }));
+        });
+        const dueish = x => (x.r.mode === 'date' ? x.r.date <= todayIso() : true);
+        return out.sort((a, b) => (dueish(b) - dueish(a)) || String(a.r.date || '').localeCompare(String(b.r.date || ''))).slice(0, 6);
+    }
+    function markClassReminderDone(x) {
+        if (x.planId === currentPlanId) { setReminderDone(x.r); return; }
+        const plans = readPlans();
+        const pl = plans[x.planName];
+        if (!pl || !Array.isArray(pl.reminders)) return;
+        const r = pl.reminders.find(y => y && String(y.id) === String(x.r.id));
+        if (r) { r.done = new Date().toISOString(); writePlans(plans); }
+    }
+    async function showWelcome() {
+        if (welcomeOpen) return 'stay';
+        welcomeOpen = true;
+        try { return await showWelcomeInner(); } finally { welcomeOpen = false; }
+    }
+    async function showWelcomeInner() {
+        if (autosaveTimer) saveCurrentPlan();
+        const plans = readPlans();
+        const allNotes = readAllNotes();
+        const lessons = readJ(KEY_LESSONS, {});
+        const used = readJ(KEY_USED, {});
+        let showNames = false;
+        const content = document.createElement('div');
+        content.className = 'pp-welcome';
+        // Kopf: Namen zeigen (Beamer-Schutz: erst auf Tipp)
+        const head = document.createElement('div');
+        head.className = 'pp-welcome-head';
+        const t = new Date();
+        head.innerHTML = `<span>${t.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })} · ${t.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}</span>`;
+        const namesBtn = document.createElement('button');
+        namesBtn.type = 'button';
+        namesBtn.className = 'pp-btn pp-btn-small pp-welcome-names';
+        namesBtn.setAttribute('aria-pressed', 'false');
+        namesBtn.innerHTML = `${icon('eye')}<span>Namen zeigen</span>`;
+        head.appendChild(namesBtn);
+        content.appendChild(head);
+        // Erinnerungen: global + nächste aus den Klassen
+        const globalsOpen = globalReminders.filter(r => !r.done);
+        const classRems = classReminderList();
+        if (globalsOpen.length || classRems.length) {
+            const sec = document.createElement('section');
+            sec.className = 'pp-welcome-rem';
+            sec.innerHTML = '<h3>Erinnerungen</h3>';
+            const row = (r, tag, onDone) => {
+                const el = document.createElement('div');
+                el.className = 'pp-welcome-remrow' + (reminderDue(r) ? ' is-due' : '');
+                el.innerHTML = `<div><b>${escapeHtml(r.text)}</b><small>${tag}${escapeHtml(reminderWhen(r))}</small></div>`;
+                const ok = document.createElement('button');
+                ok.type = 'button';
+                ok.className = 'pp-btn pp-btn-small';
+                ok.textContent = 'Erledigt';
+                ok.addEventListener('click', () => { onDone(); el.classList.add('is-done'); ok.disabled = true; ok.textContent = '✓'; });
+                el.appendChild(ok);
+                sec.appendChild(el);
+            };
+            globalsOpen.forEach(r => row(r, '<span class="pp-rem-tag">Global</span>', () => setReminderDone(r)));
+            classRems.forEach(x => row(x.r, `<span class="pp-rem-tag is-class">${escapeHtml(x.planName)}</span>`, () => markClassReminderDone(x)));
+            content.appendChild(sec);
+        }
+        // Klassen-Kacheln (bis zu 10, zuletzt genutzte zuerst)
+        const names = Object.keys(plans)
+            .sort((a, b) => ((used[plans[b].id] || 0) - (used[plans[a].id] || 0)) || a.localeCompare(b, 'de', { numeric: true }))
+            .slice(0, 10);
+        const grid = document.createElement('section');
+        grid.className = 'pp-welcome-grid';
+        grid.innerHTML = '<h3>Klassen</h3>';
+        const tiles = document.createElement('div');
+        tiles.className = 'pp-welcome-tiles';
+        names.forEach(name => {
+            const pl = plans[name];
+            const studs = pl.id === currentPlanId ? students : (Array.isArray(pl.students) ? pl.students : []);
+            const notes = allNotes[pl.id] || {};
+            const unreadKids = studs.filter(n => (notes[n] || []).some(x => x.unread));
+            const pu = pl.id === currentPlanId ? pupils : normPupils(pl.pupils);
+            const bday = studs.some(n => birthdayStateOf(pu[n]));
+            const les = lessons[pl.id];
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = 'pp-welcome-tile' + (unreadKids.length ? ' has-unread' : '') + (pl.id === currentPlanId ? ' is-current' : '');
+            tile.dataset.plan = name;
+            const lesTxt = les ? `${les.present}/${les.total} da` + (les.day === todayIso() ? ' (heute)' : ` (${fmtDay(les.day)})`) : `${studs.length} Kinder`;
+            const shown = unreadKids.slice(0, 6);
+            tile.innerHTML = `<span class="pp-welcome-tname">${escapeHtml(name)}${bday ? `<span class="pp-welcome-cake" title="Geburtstag">${icon('cake')}</span>` : ''}</span>`
+                + (pl.id === currentPlanId ? '<span class="pp-welcome-cur">aktuell</span>' : '')
+                + `<span class="pp-welcome-att">${escapeHtml(lesTxt)}</span>`
+                + (unreadKids.length ? `<span class="pp-welcome-unread">${countText(unreadKids.length, 'Kind', 'Kinder')} mit neuen Notizen</span>`
+                    + `<span class="pp-welcome-kids">${shown.map(n => `<span>${escapeHtml(n)}</span>`).join('')}${unreadKids.length > shown.length ? `<span class="is-more">und ${unreadKids.length - shown.length} weitere</span>` : ''}</span>` : '');
+            tiles.appendChild(tile);
+        });
+        grid.appendChild(tiles);
+        content.appendChild(grid);
+        namesBtn.addEventListener('click', () => {
+            showNames = !showNames;
+            content.classList.toggle('show-names', showNames);
+            namesBtn.setAttribute('aria-pressed', String(showNames));
+            namesBtn.querySelector('span').textContent = showNames ? 'Namen ausblenden' : 'Namen zeigen';
+        });
+        const res = await sheet({
+            title: 'Willkommen zurück',
+            content,
+            className: 'pp-sheet-welcome',
+            buttons: [{ label: `In „${currentName}“ bleiben`, value: 'stay', kind: 'primary' }],
+            bind: finish => tiles.addEventListener('click', e => {
+                const tl = e.target.closest('.pp-welcome-tile');
+                if (tl) finish('open:' + tl.dataset.plan);
+            })
+        });
+        renderReminderBadge();
+        if (typeof res === 'string' && res.startsWith('open:') && res.slice(5) !== currentName) {
+            await openPlan(res.slice(5));
+            return 'switched';
+        }
+        setAnchor(currentPlanId);       // in der Klasse bleiben: neuer Zeitstempel
+        return 'stay';
+    }
+    // zurück aus einer anderen App
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden || document.getElementById('pp-lock') || document.querySelector('.pp-sheet-layer')) return;
+        if (welcomeDue()) showWelcome().catch(console.error);
+    });
+
     /* ----- Statistik ----- */
     function gradeNotes(name) {
         return (notesOfPlan(currentPlanId)[name] || []).filter(n => n && String(n.grade || '').trim())
@@ -8496,13 +8665,17 @@ Neue und geänderte Noten gehen von selbst an Probe, sobald das Gerät online is
             loadDemo({ auto: true }).catch(console.error);
         }
     }
-    // Hinweise nacheinander zeigen, nie übereinander
-    homeScreenHint().catch(console.error)
-        .then(privacyReminder).catch(console.error)
-
-        .then(backupReminder).catch(console.error)
-        .then(observationCheck).catch(console.error)
-        .then(() => reminderCheck(true)).catch(console.error);
+    // Hinweise nacheinander zeigen, nie übereinander. Ist eine Doppelstunde vorbei: zuerst der Mini-Welcome
+    // (er zeigt die globalen Erinnerungen; wird dort die Klasse gewechselt, prüft openPlan selbst)
+    const bootWelcome = welcomeDue();
+    (bootWelcome ? showWelcome() : Promise.resolve('none')).catch(() => 'stay').then(w => {
+        const chain = homeScreenHint().catch(console.error)
+            .then(privacyReminder).catch(console.error)
+            .then(backupReminder).catch(console.error);
+        if (w === 'switched') return chain;
+        return chain.then(observationCheck).catch(console.error)
+            .then(() => reminderCheck(!bootWelcome)).catch(console.error);
+    });
     // angefangene Notiz sichern, wenn die App in den Hintergrund geht
     // Beim Schließen / Wechsel in den Hintergrund sofort sichern (Notiz-Entwurf und anstehende Planänderung)
     const flushAll = () => {
