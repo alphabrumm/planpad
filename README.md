@@ -49,6 +49,9 @@ Touchfreundlicher Sitzplan-Editor für den Unterricht. Gestaltung angelehnt an J
 - Gespeichert (verschlüsselt wie alles andere) unter `planpad.probe` = `{ Klassen-ID: { u, t, k, c, since, last, hash } }`;
   nicht in Sicherungsdateien. Ohne Verbindung baut PlanPad nie eine Netzverbindung auf (außer zum Laden der App).
 
+## 1.51.1
+- Der Mini-Welcome erscheint jetzt von selbst 95 Minuten nach dem Laden einer Klasse, auch wenn PlanPad durchgehend offen ist (Prüfung alle 20 s). Er wartet, solange ein Dialog oder die Sperre offen ist, getippt wird oder präsentiert wird, und kommt danach sofort.
+
 ## Neu in 1.51.0 – Mini-Welcome nach der Doppelstunde
 - 95 Minuten nach dem Öffnen einer Klasse erscheint beim nächsten Start oder bei der Rückkehr in PlanPad ein Überblick „Willkommen zurück“.
 - Oben stehen die offenen globalen Erinnerungen und die nächsten Erinnerungen aus allen Klassen, jeweils mit „Erledigt“.

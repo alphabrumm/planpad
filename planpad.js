@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     /* ==================================================
        Grundlagen
        ================================================== */
-    const VERSION = '1.51.0';
+    const VERSION = '1.51.1';
     let kvWarned = false;
     kv.onError(() => {
         if (kvWarned) return;
@@ -8243,11 +8243,16 @@ Neue und geänderte Noten gehen von selbst an Probe, sobald das Gerät online is
         setAnchor(currentPlanId);       // in der Klasse bleiben: neuer Zeitstempel
         return 'stay';
     }
-    // zurück aus einer anderen App
-    document.addEventListener('visibilitychange', () => {
+    // 95 min nach dem Laden einer Klasse – auch wenn PlanPad die ganze Zeit offen bleibt.
+    // Nicht über offene Dialoge, die Sperre oder laufendes Tippen; dann beim nächsten Durchgang.
+    function welcomeTick() {
         if (document.hidden || document.getElementById('pp-lock') || document.querySelector('.pp-sheet-layer')) return;
+        const a = document.activeElement;
+        if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
         if (welcomeDue()) showWelcome().catch(console.error);
-    });
+    }
+    setInterval(welcomeTick, 20e3);
+    document.addEventListener('visibilitychange', welcomeTick);
 
     /* ----- Statistik ----- */
     function gradeNotes(name) {
