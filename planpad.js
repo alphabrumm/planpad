@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     /* ==================================================
        Grundlagen
        ================================================== */
-    const VERSION = '1.51.1';
+    const VERSION = '1.52.0';
     let kvWarned = false;
     kv.onError(() => {
         if (kvWarned) return;
@@ -8086,17 +8086,33 @@ Neue und geänderte Noten gehen von selbst an Probe, sobald das Gerät online is
         renderReminderBadge();
     }
 
-    /* ----- Mini-Welcome: nach einer Doppelstunde (95 min) Überblick über Erinnerungen und Klassen ----- */
+    /* ----- Mini-Welcome: nach einstellbarer Zeit (Standard 90 min) Überblick über Erinnerungen und Klassen ----- */
     const KEY_SESSION = 'planpad.session';      // { planId, start }: wann die aktuelle Klasse geöffnet wurde
     const KEY_LESSONS = 'planpad.lessons';      // planId → { day, present, total }: Anwesenheit der letzten Stunde
     const KEY_USED = 'planpad.lastUsed';        // planId → Zeitpunkt, zuletzt geöffnet (Reihenfolge der Kacheln)
-    const WELCOME_MS = 95 * 60e3;
+    const KEY_WELCOME = 'planpad.welcomeMin';  // 'off' | 45 | 60 | 90 | 120 (Standard 90)
+    const WELCOME_CHOICES = ['off', '45', '60', '90', '120'];
+    function welcomeSetting() {
+        let v = null;
+        try { v = kv.get(KEY_WELCOME); } catch { /* egal */ }
+        return WELCOME_CHOICES.includes(v) ? v : '90';
+    }
+    function applyWelcomeSwitch() {
+        const v = welcomeSetting();
+        document.querySelectorAll('#welcome-switch [data-welcome]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.welcome === v)));
+    }
+    document.querySelectorAll('#welcome-switch [data-welcome]').forEach(b => b.addEventListener('click', () => {
+        try { kv.set(KEY_WELCOME, b.dataset.welcome); } catch { /* egal */ }
+        applyWelcomeSwitch();
+    }));
+    applyWelcomeSwitch();
     const readJ = (k, d) => { try { const v = JSON.parse(kv.get(k) || 'null'); return v == null ? d : v; } catch { return d; } };
     function setAnchor(planId = currentPlanId) {
         if (!planId) return;
         const now = Date.now();
+        const start = Math.floor(now / 300e3) * 300e3;     // auf 5 Minuten abrunden (9:59 → 9:55)
         try {
-            kv.set(KEY_SESSION, JSON.stringify({ planId, start: now }));
+            kv.set(KEY_SESSION, JSON.stringify({ planId, start }));
             const u = readJ(KEY_USED, {}); u[planId] = now; kv.set(KEY_USED, JSON.stringify(u));
         } catch { /* egal */ }
     }
@@ -8114,10 +8130,12 @@ Neue und geänderte Noten gehen von selbst an Probe, sobald das Gerät online is
     let welcomeOpen = false;
     function welcomeDue() {
         if (lock.isDemo() || !currentPlanId || welcomeOpen) return false;
+        const set = welcomeSetting();
+        if (set === 'off') return false;
         if (app.classList.contains('presenting')) return false;            // am Beamer nie
         const ses = readJ(KEY_SESSION, null);
         if (!ses || !ses.start) { setAnchor(); return false; }            // erstes Mal: nur Zeitstempel setzen
-        return Date.now() - ses.start >= WELCOME_MS;
+        return Date.now() - ses.start >= Number(set) * 60e3;
     }
     /** offene Erinnerungen der Klassen (aktuelle aus dem Speicher, andere aus den Plänen) */
     function classReminderList() {

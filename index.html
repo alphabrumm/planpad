@@ -42,7 +42,7 @@
             addEventListener("orientationchange", function () { setTimeout(frame, 300); });
         })();
     </script>
-    <link rel="stylesheet" href="planpad.css?v=1.51.1">
+    <link rel="stylesheet" href="planpad.css?v=1.52.0">
 </head>
 
 <body>
@@ -246,6 +246,19 @@
                     <button id="print-btn"><span data-icon="printer"></span><span>Sitzplan drucken / PDF …</span></button>
                 </div>
 
+                <h2>Willkommen-Überblick</h2>
+                <div class="pp-setting-row pp-welcome-setting">
+                    <span>Minuten</span>
+                    <div class="pp-segmented pp-segmented-small" id="welcome-switch">
+                        <button data-welcome="off">Aus</button>
+                        <button data-welcome="45">45</button>
+                        <button data-welcome="60">60</button>
+                        <button data-welcome="90">90</button>
+                        <button data-welcome="120">120</button>
+                    </div>
+                </div>
+                <p class="pp-setting-hint">Zeigt nach dieser Zeit Erinnerungen und Klassen, sobald Du zu PlanPad zurückkehrst oder es entsperrst. Gezählt wird ab dem Öffnen der Klasse, abgerundet auf 5 Minuten.</p>
+
                 <h2>Darstellung</h2>
                 <div class="pp-segmented" id="theme-switch">
                     <button data-theme-choice="light"><span data-icon="sun"></span><span>Hell</span></button>
@@ -262,13 +275,13 @@
                 <p class="pp-about"><b>Schuljahresende:</b> Alle Klassen, Fotos, Notizen und Sicherungsdateien müssen am Ende des Schuljahres gelöscht werden. PlanPad erinnert einmal pro Schuljahr daran.</p>
                 <p class="pp-about">Tipp fürs iPad: Teilen → „Zum Home-Bildschirm“. Dann läuft PlanPad auch offline,
                     und Safari löscht die gespeicherten Daten nicht nach längerer Nichtnutzung.</p>
-                <p class="pp-version">Version 1.51.1 · Schrift: Atkinson Hyperlegible (SIL OFL)</p>
+                <p class="pp-version">Version 1.52.0 · Schrift: Atkinson Hyperlegible (SIL OFL)</p>
             </div>
         </aside>
     </div>
 
-    <script src="planpad-lock.js?v=1.51.1"></script>
-    <script src="planpad.js?v=1.51.1"></script>
+    <script src="planpad-lock.js?v=1.52.0"></script>
+    <script src="planpad.js?v=1.52.0"></script>
 </body>
 
 </html>

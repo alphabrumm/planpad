@@ -49,11 +49,15 @@ Touchfreundlicher Sitzplan-Editor für den Unterricht. Gestaltung angelehnt an J
 - Gespeichert (verschlüsselt wie alles andere) unter `planpad.probe` = `{ Klassen-ID: { u, t, k, c, since, last, hash } }`;
   nicht in Sicherungsdateien. Ohne Verbindung baut PlanPad nie eine Netzverbindung auf (außer zum Laden der App).
 
+## Neu in 1.52.0 – Zeitfenster für den Mini-Welcome
+- Im Menü unter „Willkommen-Überblick“: Aus · 45 · 60 · 90 · 120 Minuten (Standard 90, gilt für das Gerät; Schlüssel `planpad.welcomeMin`).
+- Der Zeitstempel beim Öffnen einer Klasse wird auf 5 Minuten abgerundet (9:59 → 9:55).
+
 ## 1.51.1
 - Der Mini-Welcome erscheint nur bei einer Rückkehr: beim Start, beim Zurückwechseln aus einer anderen App oder einem anderen Tab und jetzt auch direkt nach dem Entsperren. Bleibt PlanPad durchgehend im Vordergrund, erscheint er nicht von selbst.
 
 ## Neu in 1.51.0 – Mini-Welcome nach der Doppelstunde
-- 95 Minuten nach dem Öffnen einer Klasse erscheint beim nächsten Start oder bei der Rückkehr in PlanPad ein Überblick „Willkommen zurück“.
+- (ab 1.52.0 einstellbar, Standard 90 Minuten) 95 Minuten nach dem Öffnen einer Klasse erscheint beim nächsten Start oder bei der Rückkehr in PlanPad ein Überblick „Willkommen zurück“.
 - Oben stehen die offenen globalen Erinnerungen und die nächsten Erinnerungen aus allen Klassen, jeweils mit „Erledigt“.
 - Darunter folgen bis zu 10 Klassen als Kacheln, die zuletzt genutzte zuerst. Jede Kachel zeigt einen gelben Punkt bei ungelesenen Notizen, deren Anzahl, eine Torte bei Geburtstagen und die Anwesenheit der letzten Stunde (z. B. „25/29 da“).
 - Ein Tipp auf eine Kachel öffnet die Klasse. „In „X“ bleiben“ startet die 95 Minuten neu.

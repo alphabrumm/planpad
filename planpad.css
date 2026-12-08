@@ -2139,3 +2139,6 @@ html.pp-locked, html.pp-locked body { overflow: hidden; }
 .pp-welcome-kids .is-more { color: var(--text-muted, #666); font-style: italic; }
 .pp-welcome.show-names .pp-welcome-kids { display: flex; }
 .pp-sheet-layer:has(.pp-sheet-welcome) { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+.pp-setting-hint { font-size: 13px; line-height: 1.4; color: var(--ink-2); margin: 0 0 6px 12px; }
+.pp-welcome-setting .pp-segmented button { min-width: 0; padding-left: 9px; padding-right: 9px; }
