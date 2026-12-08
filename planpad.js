@@ -8243,16 +8243,20 @@ Neue und geänderte Noten gehen von selbst an Probe, sobald das Gerät online is
         setAnchor(currentPlanId);       // in der Klasse bleiben: neuer Zeitstempel
         return 'stay';
     }
-    // 95 min nach dem Laden einer Klasse – auch wenn PlanPad die ganze Zeit offen bleibt.
-    // Nicht über offene Dialoge, die Sperre oder laufendes Tippen; dann beim nächsten Durchgang.
+    // Nur bei einer Rückkehr: aus einer anderen App / einem anderen Tab, nach dem Entsperren oder beim Start.
+    // Bleibt PlanPad durchgehend im Vordergrund, erscheint er nicht von selbst.
     function welcomeTick() {
         if (document.hidden || document.getElementById('pp-lock') || document.querySelector('.pp-sheet-layer')) return;
-        const a = document.activeElement;
-        if (a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return;
         if (welcomeDue()) showWelcome().catch(console.error);
     }
-    setInterval(welcomeTick, 20e3);
     document.addEventListener('visibilitychange', welcomeTick);
+    // nach dem Entsperren (die Sperre kommt meist nach einer Pause)
+    let wasLocked = document.documentElement.classList.contains('pp-locked');
+    new MutationObserver(() => {
+        const locked = document.documentElement.classList.contains('pp-locked');
+        if (wasLocked && !locked) setTimeout(welcomeTick, 400);
+        wasLocked = locked;
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     /* ----- Statistik ----- */
     function gradeNotes(name) {

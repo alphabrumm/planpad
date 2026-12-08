@@ -50,7 +50,7 @@ Touchfreundlicher Sitzplan-Editor für den Unterricht. Gestaltung angelehnt an J
   nicht in Sicherungsdateien. Ohne Verbindung baut PlanPad nie eine Netzverbindung auf (außer zum Laden der App).
 
 ## 1.51.1
-- Der Mini-Welcome erscheint jetzt von selbst 95 Minuten nach dem Laden einer Klasse, auch wenn PlanPad durchgehend offen ist (Prüfung alle 20 s). Er wartet, solange ein Dialog oder die Sperre offen ist, getippt wird oder präsentiert wird, und kommt danach sofort.
+- Der Mini-Welcome erscheint nur bei einer Rückkehr: beim Start, beim Zurückwechseln aus einer anderen App oder einem anderen Tab und jetzt auch direkt nach dem Entsperren. Bleibt PlanPad durchgehend im Vordergrund, erscheint er nicht von selbst.
 
 ## Neu in 1.51.0 – Mini-Welcome nach der Doppelstunde
 - 95 Minuten nach dem Öffnen einer Klasse erscheint beim nächsten Start oder bei der Rückkehr in PlanPad ein Überblick „Willkommen zurück“.
