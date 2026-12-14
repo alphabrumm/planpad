@@ -24,9 +24,9 @@ Touchfreundlicher Sitzplan-Editor für den Unterricht. Gestaltung angelehnt an J
   Nur für SuS mit zugeordnetem Foto, alles lokal.
 - **„Plätze anlegen oder verteilen“** (unter dem Statusfeld, wenn nicht alle sitzen): Kinder ohne Platz an freie Tische;
   fehlen Tische, werden sie im gewählten Layout ergänzt. Neue Klassen öffnen in der Gruppenansicht.
-- **Pinsel / Papierkorb:** mit angewähltem Tisch nur diesen (Kind lösen bzw. Tisch löschen), sonst Auswahl
+- **Leeren / Löschen** (früher Pinsel / Papierkorb): mit angewähltem Tisch nur diesen (Kind lösen bzw. Tisch löschen), sonst Auswahl
   „Alle“ oder „Einzelne …“ (mehrere Tische antippen, bestätigen). Immer mit Rückfrage; danach Gruppenansicht.
-- **Klassen-Auswahl**: Klassenname oben links antippen (▾) → scrollbare Liste aller Klassen, Tippen wechselt; dazu „Umbenennen“ und „Mit Probe verbinden“ (Klasse anlegen: Menü ☰).
+- **Klassen-Auswahl**: Klassenname oben links antippen (▾) → scrollbare Liste aller Klassen, Tippen wechselt; dazu „Umbenennen“ und „Mit Probe verbinden“ und „Klasse anlegen“ (auch im Menü ☰).
 - **A-B-Schalter** „In Reihenfolge sortiert“: an = Layout „Reihen“ nach Nachnamen (bei CSV-Klassen,
   sonst Listen-Reihenfolge); aus = ursprüngliche Tischpositionen und Plätze exakt zurück.
   Solange der Schalter aktiv ist, zeigen die Tische zweizeilig Nachname (oben) und Vorname (unten).
@@ -48,6 +48,21 @@ Touchfreundlicher Sitzplan-Editor für den Unterricht. Gestaltung angelehnt an J
   senden“, „Trennen“.
 - Gespeichert (verschlüsselt wie alles andere) unter `planpad.probe` = `{ Klassen-ID: { u, t, k, c, since, last, hash } }`;
   nicht in Sicherungsdateien. Ohne Verbindung baut PlanPad nie eine Netzverbindung auf (außer zum Laden der App).
+
+## Neu in 1.53.0 – Optik-Überarbeitung (nur Darstellung, Daten und Speicherformat unverändert)
+- **Werkzeugleiste mit Beschriftung:** Tisch, Leeren (vorher Pinsel), Löschen, Fehlt, Kommt, Erinnern, A–B, Zeigen.
+  Neue Symbole für Fehlt (Person mit ✕ statt rotem Kreuz), Kommt (Person mit ✓ statt Notausgang), Leeren und Zeigen. Am iPhone ohne Wörter.
+- **Umschalter Klasse | Notizen** sitzt jetzt oben in der linken Leiste (vorher rechts in der Werkzeugleiste), mit Zähler der neuen Notizen.
+- **Regelverstoß nach dem Umsetzen:** statt Kurzmeldung eine stehende rote Leiste unten im Raum mit „Rückgängig“, „Konflikte lösen“
+  und ✕; die betroffenen Tische sind rot gestrichelt. Die Leiste verschwindet von selbst, sobald der Konflikt behoben ist.
+- **Hilfe** als „?“ statt Glühbirne. „Gespeichert · hh:mm“ grau statt orange (der Punkt am Sichern-Knopf bleibt).
+- **Menü ☰** gruppiert: Klassen · Sichern und öffnen · Sicherheit · Fotos · Drucken · Willkommen · Darstellung · Hilfe · Über;
+  „Fotos dieser Klasse löschen“ und „Alle … löschen“ ganz unten unter „Löschen“. „Klasse anlegen“ zusätzlich im Klassenmenü ▾.
+- **Hochformat (iPad hoch, iPhone):** Sitzplan oben, Leiste als Blatt unten (34 % der Höhe); Griff oben am Blatt → 72 %.
+  Beim Tippen in ein Textfeld der Leiste wird das Blatt automatisch groß.
+- Tippflächen ≥ 44 pt (Reiter, Regel-✕, Notiz-Knöpfe, Fehlzeiten-Pfeile, Farbpunkte, kleine Umschalter); Kopf der Notizkarte bricht nicht mehr mitten im Datum um.
+- Unverändert: Demix, Tauschen (2 Sekunden), Schloss/Übernehmen/Verwerfen.
+- Rollback: 1.52.0 = Commit 47dc79d.
 
 ## Neu in 1.52.0 – Zeitfenster für den Mini-Welcome
 - Im Menü unter „Willkommen-Überblick“: Aus · 45 · 60 · 90 · 120 Minuten (Standard 90, gilt für das Gerät; Schlüssel `planpad.welcomeMin`).

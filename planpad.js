@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     /* ==================================================
        Grundlagen
        ================================================== */
-    const VERSION = '1.52.0';
+    const VERSION = '1.53.0';
     let kvWarned = false;
     kv.onError(() => {
         if (kvWarned) return;
@@ -315,6 +315,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         thumbUp: '<path d="M7 10v10H4V10z"/><path d="M7 10l4-7a2 2 0 0 1 2.6 1.9L13 9h5.4a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.2 20H7"/>',
         thumbDown: '<path d="M7 14V4H4v10z"/><path d="M7 14l4 7a2 2 0 0 0 2.6-1.9L13 15h5.4a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 17.2 4H7"/>',
         chart: '<path d="M4 4v16h16"/><path d="M8 16v-5M12 16V8M16 16v-3"/>',
+        help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7"/><circle cx="12" cy="17.2" r="1" fill="currentColor"/>',
+        userAbsent: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 9l4 4M21 9l-4 4"/>',
+        userArrive: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 11l2 2 4-4"/>',
+        unseat: '<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M12 10V3M8.5 6.5L12 3l3.5 3.5"/>',
+        screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
         users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6.5 6.5 0 0 0-2.5-5.5"/>'
     };
     function icon(name) {
@@ -1028,8 +1033,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             points: [
                 '„Layouts“: Reihen, Zweier, Vierer, U-Form, Prüfung … und eigene Vorlagen („+ Aktuelles Layout als Vorlage übernehmen“).',
                 '„+“ fügt einen Tisch hinzu. Tische lassen sich frei verschieben und rasten am Punkteraster ein.',
-                'Pinsel: löst Kinder von den Tischen – den angewählten Tisch, sonst „Alle“ oder „Einzelne …“ (mehrere Tische antippen, dann bestätigen). Die Tische bleiben stehen.',
-                'Papierkorb: löscht den angewählten Tisch, sonst „Alle“ oder „Einzelne …“. Immer mit Rückfrage.',
+                '„Leeren“: löst Kinder von den Tischen – den angewählten Tisch, sonst „Alle“ oder „Einzelne …“ (mehrere Tische antippen, dann bestätigen). Die Tische bleiben stehen.',
+                '„Löschen“: löscht den angewählten Tisch, sonst „Alle“ oder „Einzelne …“. Immer mit Rückfrage.',
                 'A-B-Schalter: alphabetisch in Reihen sortieren – nochmal antippen stellt alles wieder her.',
                 'Lupen, Einpassen und Präsentieren (Vollbild für den Beamer).'
             ]
@@ -1153,8 +1158,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         'reminder-btn': 'Erinnerungen: anzeigen, neue anlegen (beim nächsten Öffnen oder ab einem Datum, auf Wunsch global beim Öffnen von PlanPad), mit dem Stift bearbeiten und mit „Erledigt“ abhaken. Die Zahl zeigt offene Erinnerungen.',
         'absent-btn': 'Wer fehlt heute? Tische der fehlenden Kinder antippen. Sie werden grau mit Kreuz. Fehlzeiten stehen beim Kind und in der Statistik.',
         'arrive-btn': 'Kind kommt in den Raum: Tisch antippen. Stand es auf „fehlt“, rechnet PlanPad die Verspätung aus (auf 5 Minuten aufgerundet), sonst nur „zu spät“.',
-        'clear-seats': 'Pinsel: Kinder von den Tischen lösen – alle oder einzelne. Ist ein Tisch gewählt, nur diesen.',
-        'clear-tables': 'Papierkorb: Tische löschen – alle oder einzelne. Ist ein Tisch gewählt, nur diesen.',
+        'clear-seats': '„Leeren“: Kinder von den Tischen lösen – alle oder einzelne. Ist ein Tisch gewählt, nur diesen.',
+        'clear-tables': '„Löschen“: Tische löschen – alle oder einzelne. Ist ein Tisch gewählt, nur diesen.',
         'distribute': 'A–B: Tische in Reihen nach Nachnamen sortieren, Namen zweizeilig. Mit Daten aus der Klassenliste: rechts neben dem Pult nach Alter oder Klasse sortieren, Alter und Klasse stehen klein auf dem Tisch. Nochmal tippen: alles wie vorher.',
         'reload-list-btn': 'Klassenliste (Excel/CSV) erneut einlesen: Klasse, Geschlecht und Geburtstag übernehmen, Namen abgleichen. Notizen, Fotos und Sitzplätze bleiben erhalten.',
         'view-groups': 'Gruppen-Ansicht: Namen, Plätze, Mix und Regeln bearbeiten.',
@@ -1526,6 +1531,43 @@ document.addEventListener('DOMContentLoaded', async () => {
         const swapHint = $('swap-hint');
         if (swapHint) swapHint.hidden = seated.size < 2;
         renderTrash();
+        renderViewBadge();
+        renderConflictBar();
+    }
+    function renderViewBadge() {
+        const b = $('view-notes-badge');
+        if (!b) return;
+        let n = 0;
+        try { n = unreadNotes().length; } catch { /* beim Start noch nicht bereit */ }
+        b.hidden = !n;
+        b.textContent = n > 99 ? '99+' : String(n);
+    }
+    /* Regelverstoß nach dem Umsetzen: Leiste bleibt stehen, bis der Konflikt weg ist oder sie geschlossen wird */
+    let conflictPairs = [];
+    function renderConflictBar() {
+        const bar = $('conflict-bar');
+        if (!bar) return;
+        if (conflictPairs.length) {
+            let sep = [];
+            try { sep = findProblems().sep; } catch { /* noch nicht bereit */ }
+            const key = pair => pair.slice().sort().join('\u0000');
+            const now = new Set(sep.map(key));
+            conflictPairs = conflictPairs.filter(pair => now.has(key(pair)));
+        }
+        const names = new Set(conflictPairs.flat());
+        squares.forEach(sq => sq.classList.toggle('is-conflict', Boolean(sq.dataset.student) && names.has(sq.dataset.student)));
+        bar.hidden = !conflictPairs.length;
+        if (conflictPairs.length) {
+            $('conflict-text').innerHTML = `<b>${escapeHtml(conflictPairs.map(pair => pair.join(' und ')).join(', '))}</b> sitzen jetzt nebeneinander – Regel „Trennen“.`;
+        }
+    }
+    function showConflicts(pairs) {
+        conflictPairs = pairs.map(p => p.slice());
+        renderConflictBar();
+    }
+    function hideConflicts() {
+        conflictPairs = [];
+        renderConflictBar();
     }
 
     /** Namens-Kärtchen, bei vorhandenem Foto mit kleinem Gesicht */
@@ -1986,7 +2028,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             setActiveTable(el);
             if (activateHints < 2) {
                 activateHints++;
-                showToast('Innerhalb von 2 Sekunden einen zweiten Tisch antippen, um zu tauschen – oder Pinsel (Kind lösen) bzw. Papierkorb (Tisch löschen).', 'info', 3500);
+                showToast('Innerhalb von 2 Sekunden einen zweiten Tisch antippen, um zu tauschen – oder „Leeren“ (Kind lösen) bzw. „Löschen“ (Tisch löschen).', 'info', 3500);
             }
             return;
         }
@@ -2008,7 +2050,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const p = findProblems();
         const moved = [a, b].filter(Boolean);
         const sep = p.sep.filter(pair => moved.some(n => pair.includes(n)));
-        if (sep.length) showToast(`Achtung: ${sep.map(pair => pair.join(' und ')).join(', ')} sitzen jetzt nebeneinander (Trennen-Regel).`, 'warn', 4000);
+        if (sep.length) showConflicts(sep);
     }
 
     // Tippen auf eine freie Stelle im Raum hebt die Markierung auf –
@@ -4108,6 +4150,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     on('undo-btn', 'click', undo);
+    on('conflict-undo', 'click', () => { hideConflicts(); undo(); });
+    on('conflict-fix', 'click', () => { hideConflicts(); fixConflictsOnly(); });
+    on('conflict-close', 'click', hideConflicts);
+    // Hochformat: Leiste als Blatt von unten – Griff schaltet zwischen klein und groß
+    on('sheet-handle', 'click', () => {
+        const tall = !app.classList.contains('sheet-tall');
+        app.classList.toggle('sheet-tall', tall);
+        $('sheet-handle').setAttribute('aria-expanded', String(tall));
+        if (app.classList.contains('sidebar-collapsed')) setSidebar(true);
+    });
+    // Beim Schreiben in der Leiste (Hochformat) das Blatt groß machen, damit das Feld über der Tastatur bleibt
+    document.querySelector('.pp-pane-class')?.addEventListener('focusin', e => {
+        if (e.target.matches('textarea, input[type="text"], input:not([type])') && matchMedia('(max-width: 899px) and (orientation: portrait)').matches) {
+            app.classList.add('sheet-tall');
+            $('sheet-handle')?.setAttribute('aria-expanded', 'true');
+        }
+    });
     on('redo-btn', 'click', redo);
     document.addEventListener('keydown', e => {
         if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return;
@@ -4392,7 +4451,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             b.addEventListener('click', () => { closeClassMenu(); fn(); });
             foot.appendChild(b);
         };
-        act('edit', 'Umbenennen', renamePlan);   // „Klasse anlegen“ steht im Menü ☰
+        act('plus', 'Klasse anlegen', newPlan);
+        act('edit', 'Umbenennen', renamePlan);
         const pc = readProbe()[currentPlanId];
         act('link', pc ? (pc.paused ? 'Probe-Verbindung (pausiert)' : 'Probe-Verbindung') : 'Mit Probe verbinden', probeDialog);
         menu.appendChild(foot);

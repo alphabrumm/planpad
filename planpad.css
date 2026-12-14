@@ -2142,3 +2142,105 @@ html.pp-locked, html.pp-locked body { overflow: hidden; }
 
 .pp-setting-hint { font-size: 13px; line-height: 1.4; color: var(--ink-2); margin: 0 0 6px 12px; }
 .pp-welcome-setting .pp-segmented button { min-width: 0; padding-left: 9px; padding-right: 9px; }
+
+/* ==================================================
+   1.53.0 – Optik-Überarbeitung (nur Darstellung, keine Daten)
+   ================================================== */
+
+/* Werkzeugleiste: Symbol mit Wort darunter */
+.pp-roombar .pp-iconbtn:has(> .pp-tl) {
+    width: auto; min-width: 54px; height: 52px; padding: 0 4px;
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.pp-roombar .pp-iconbtn:has(> .pp-tl) .pp-icon { width: 21px; height: 21px; }
+.pp-tl { font-size: 11.5px; font-weight: 700; line-height: 1; white-space: nowrap; }
+.pp-absent-btn { color: var(--danger); }
+.pp-arrive-btn { color: var(--ok); }
+.pp-roombar .pp-rem-count { top: 2px; right: 4px; }
+@media (max-width: 600px) {
+    .pp-tl { display: none; }
+    .pp-roombar .pp-iconbtn:has(> .pp-tl) { min-width: 42px; height: 42px; }
+}
+
+/* Kopfzeile: Speicherhinweis neutral (der Punkt am Sichern-Knopf bleibt) */
+.pp-app.is-unsaved .pp-plan-state { color: var(--ink-2); }
+
+/* Umschalter Klasse | Notizen oben in der Leiste */
+.pp-pane-class > .pp-view-switch {
+    display: flex; margin: 12px 12px 2px; padding: 4px; gap: 4px; flex: none;
+    border-radius: var(--radius-m); background: var(--surface-2);
+}
+.pp-pane-class > .pp-view-switch button {
+    flex: 1; width: auto; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border-radius: 9px; color: var(--ink-2); font-weight: 700; font-size: 15.5px;
+}
+.pp-pane-class > .pp-view-switch button[aria-pressed="true"] { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-s); }
+.pp-pane-class > .pp-view-switch .pp-icon { width: 20px; height: 20px; }
+.pp-view-badge {
+    min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--marker); color: var(--marker-ink); font-size: 13px; font-weight: 700;
+}
+.pp-view-badge[hidden] { display: none; }
+
+/* Regelverstoß: stehende Leiste unten im Raum, betroffene Tische rot gestrichelt */
+.pp-room-body { position: relative; }
+.pp-conflictbar {
+    position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 30;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 8px 6px 8px 14px; border-radius: var(--radius-m);
+    background: var(--danger-soft); color: var(--danger); border: 1.5px solid var(--danger);
+    box-shadow: var(--shadow-lg);
+}
+.pp-conflictbar[hidden] { display: none; }
+.pp-conflictbar > .pp-icon { width: 22px; height: 22px; flex: none; }
+.pp-conflictbar-text { flex: 1 1 200px; font-size: 15px; color: var(--ink); }
+.pp-conflictbar .pp-btn-small { min-height: 44px; }
+.pp-conflictbar .pp-iconbtn { color: var(--ink-2); }
+.square.is-conflict { outline: 3px dashed var(--danger); outline-offset: 3px; }
+.square.is-conflict.is-active { outline: 4px solid var(--accent); }
+.pp-app.presenting .pp-conflictbar { display: none; }
+@media print { .pp-conflictbar { display: none !important; } .square.is-conflict { outline: none !important; } }
+
+/* Tippflächen mindestens 44 pt */
+.pp-seating-tab { height: 44px; }
+.pp-rule .pp-iconbtn, .pp-note-card-head .pp-iconbtn { width: 44px; height: 44px; }
+.pp-segmented-small button { min-height: 44px; }
+.pp-accent-dot, .pp-classnote-top .pp-iconbtn, .pp-absdays-pre, .pp-absdays-nex, .pp-absent-del { position: relative; }
+.pp-accent-dot::after, .pp-classnote-top .pp-iconbtn::after, .pp-absdays-pre::after, .pp-absdays-nex::after, .pp-absent-del::after {
+    content: ""; position: absolute; inset: -7px;
+}
+/* Kopf der Notizkarte: Datum bleibt einzeilig, Plaketten und Knöpfe rutschen notfalls darunter */
+.pp-note-card-head { flex-wrap: wrap; }
+.pp-note-card-head b { flex: 1 0 auto; white-space: nowrap; }
+
+/* Menü: Löschen abgesetzt ganz unten */
+.pp-danger-zone { margin-top: 18px; padding-top: 6px; border-top: 1px solid var(--line); }
+.pp-danger-zone h2 { color: var(--danger); }
+
+/* Hochformat: Leiste als Blatt unten, der Sitzplan bekommt den Platz */
+.pp-sheet-handle { display: none; }
+@media (max-width: 899px) and (orientation: portrait) {
+    .pp-main { grid-template-rows: minmax(0, 1fr) auto; }
+    .pp-pane-room { order: 1; }
+    .pp-pane-class { order: 2; box-shadow: 0 -8px 24px rgba(20, 26, 46, 0.12); }
+    .pp-pane-class, .pp-pane-class.is-notes { max-height: 34vh; }
+    .pp-app.sheet-tall .pp-pane-class, .pp-app.sheet-tall .pp-pane-class.is-notes { max-height: 72vh; }
+    .pp-sheet-handle { display: flex; justify-content: center; align-items: center; width: 100%; height: 26px; flex: none; }
+    .pp-sheet-handle span { width: 44px; height: 5px; border-radius: 3px; background: var(--line-strong, #C4CBD9); }
+    .pp-pane-class > .pp-view-switch { margin-top: 0; }
+    .pp-app.presenting .pp-pane-class { display: none; }
+}
+/* Kurzmeldungen über der Konfliktleiste, nicht darauf */
+body:has(#conflict-bar:not([hidden])) .pp-toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+/* Klassenmenü: „Klasse anlegen“ in eigener Zeile */
+.pp-classmenu-foot { flex-wrap: wrap; }
+.pp-classmenu-foot button:first-child { flex-basis: 100%; border-bottom: 1px solid var(--line); }
+.pp-classmenu-foot button:nth-child(2) { border-left: 0; }
+/* iPhone: Einpassen/Zeigen neben „Layouts“, Werkzeuge in Zeile 2 */
+@media (max-width: 600px) {
+    .pp-layout-picker { order: 0; }
+    .pp-zoom { order: 1; flex: none; margin-left: auto; padding-left: 0; }
+    .pp-table-tools { order: 2; }
+    .pp-roombar-tools { order: 3; }
+}

@@ -42,7 +42,7 @@
             addEventListener("orientationchange", function () { setTimeout(frame, 300); });
         })();
     </script>
-    <link rel="stylesheet" href="planpad.css?v=1.52.0">
+    <link rel="stylesheet" href="planpad.css?v=1.53.0">
 </head>
 
 <body>
@@ -71,7 +71,7 @@
                 </button>
                 <div class="pp-topbar-spacer"></div>
                 <div class="pp-toolgroup">
-                    <button class="pp-iconbtn pp-bulb" id="help-bulb" aria-label="Hilfe" title="Hilfe" data-icon="bulb"></button>
+                    <button class="pp-iconbtn pp-bulb" id="help-bulb" aria-label="Hilfe" title="Hilfe" data-icon="help"></button>
                     <span class="pp-tooldiv" aria-hidden="true"></span>
                     <button class="pp-iconbtn" id="undo-btn" aria-label="Rückgängig" title="Rückgängig" data-icon="undo"></button>
                     <button class="pp-iconbtn" id="redo-btn" aria-label="Wiederholen" title="Wiederholen" data-icon="redo"></button>
@@ -84,6 +84,11 @@
 
             <!-- ===== Klasse ===== -->
             <section class="pp-pane pp-pane-class" aria-label="Klasse">
+                <button class="pp-sheet-handle" id="sheet-handle" aria-label="Leiste vergrößern oder verkleinern" aria-expanded="false"><span></span></button>
+                <div class="pp-view-switch" role="group" aria-label="Ansicht der linken Leiste">
+                    <button id="view-groups" aria-pressed="false" title="Klasse: Namen, Fotos, Regeln, Umsetzen" data-icon="users"><span>Klasse</span></button>
+                    <button id="view-notes" aria-pressed="true" title="Notizen" data-icon="note"><span>Notizen</span><span class="pp-view-badge" id="view-notes-badge" hidden></span></button>
+                </div>
                 <div class="pp-pane-head">
                     <h2>Klasse</h2>
                     <span class="pp-count" id="student-count"></span>
@@ -161,31 +166,34 @@
                         <div class="pp-layout-menu" id="layout-menu" role="menu" aria-label="Layout wählen" hidden></div>
                     </div>
                     <div class="pp-table-tools">
-                        <button class="pp-iconbtn" id="add-square" title="Tisch hinzufügen" aria-label="Tisch hinzufügen" data-icon="plus"></button>
-                        <button class="pp-iconbtn" id="clear-seats" title="Alle Tische leeren (Kinder zurück in „Sitzplätze“)" aria-label="Alle Tische von Schüler:innen lösen" data-icon="broom"></button>
-                        <button class="pp-iconbtn" id="clear-tables" title="Alle Tische entfernen" aria-label="Alle Tische entfernen" data-icon="trash"></button>
+                        <button class="pp-iconbtn" id="add-square" title="Tisch hinzufügen" aria-label="Tisch hinzufügen" data-icon="plus"><span class="pp-tl">Tisch</span></button>
+                        <button class="pp-iconbtn" id="clear-seats" title="Alle Tische leeren (Kinder zurück in „Sitzplätze“)" aria-label="Alle Tische von Schüler:innen lösen" data-icon="unseat"><span class="pp-tl">Leeren</span></button>
+                        <button class="pp-iconbtn" id="clear-tables" title="Alle Tische entfernen" aria-label="Alle Tische entfernen" data-icon="trash"><span class="pp-tl">Löschen</span></button>
                         <span class="pp-tooldiv" aria-hidden="true"></span>
-                        <button class="pp-iconbtn pp-absent-btn" id="absent-btn" title="Wer fehlt heute?" aria-label="Fehlende Kinder eintragen" data-icon="sick"></button>
-                        <button class="pp-iconbtn pp-arrive-btn" id="arrive-btn" title="Kind kommt gerade in den Raum" aria-label="Kinder eintragen, die gerade gekommen sind" data-icon="arrive"></button>
+                        <button class="pp-iconbtn pp-absent-btn" id="absent-btn" title="Wer fehlt heute?" aria-label="Fehlende Kinder eintragen" data-icon="userAbsent"><span class="pp-tl">Fehlt</span></button>
+                        <button class="pp-iconbtn pp-arrive-btn" id="arrive-btn" title="Kind kommt gerade in den Raum" aria-label="Kinder eintragen, die gerade gekommen sind" data-icon="userArrive"><span class="pp-tl">Kommt</span></button>
                     </div>
                     <div class="pp-roombar-tools">
-                        <button class="pp-iconbtn pp-reminder-btn" id="reminder-btn" title="Erinnerungen dieser Klasse" aria-label="Erinnerungen" data-icon="bell"></button>
+                        <button class="pp-iconbtn pp-reminder-btn" id="reminder-btn" title="Erinnerungen dieser Klasse" aria-label="Erinnerungen" data-icon="bell"><span class="pp-tl">Erinnern</span></button>
                         <span class="pp-tooldiv" aria-hidden="true"></span>
-                        <button class="pp-iconbtn pp-togglebtn" id="distribute" aria-pressed="false" title="In Reihenfolge sortieren (an/aus)" aria-label="In Reihenfolge sortieren" data-icon="abcorder"></button>
-                        <div class="pp-view-switch" role="group" aria-label="Ansicht der linken Leiste">
-                            <button id="view-groups" aria-pressed="false" aria-label="Gruppen" title="Gruppen: Namen, Fotos, Regeln, Umsetzen" data-icon="users"></button>
-                            <button id="view-notes" aria-pressed="true" aria-label="Notizen" title="Notizen" data-icon="note"></button>
-                        </div>
+                        <button class="pp-iconbtn pp-togglebtn" id="distribute" aria-pressed="false" title="In Reihenfolge sortieren (an/aus)" aria-label="In Reihenfolge sortieren" data-icon="abcorder"><span class="pp-tl">A–B</span></button>
                     </div>
                     <div class="pp-zoom" role="group" aria-label="Ansicht">
                         <button class="pp-iconbtn" id="zoom-out" title="Verkleinern" aria-label="Verkleinern" data-icon="zoomOut"></button>
                         <button class="pp-zoom-fit" id="zoom-fit" title="Sitzplan einpassen" aria-label="Sitzplan einpassen"><span data-icon="fit"></span><span id="zoom-label" class="pp-sr">100 %</span></button>
                         <button class="pp-iconbtn" id="zoom-in" title="Vergrößern" aria-label="Vergrößern" data-icon="zoomIn"></button>
-                        <button class="pp-iconbtn" id="present-btn" title="Präsentieren (Vollbild)" aria-label="Präsentieren" data-icon="present"></button>
+                        <button class="pp-iconbtn" id="present-btn" title="Präsentieren (Vollbild)" aria-label="Präsentieren" data-icon="screen"><span class="pp-tl">Zeigen</span></button>
                     </div>
                 </div>
                 <div class="pp-room-body">
                     <aside class="pp-bdaylist" id="bday-list" aria-label="Geburtstage" hidden></aside>
+                    <div class="pp-conflictbar" id="conflict-bar" role="status" hidden>
+                        <span data-icon="problems"></span>
+                        <span class="pp-conflictbar-text" id="conflict-text"></span>
+                        <button class="pp-btn pp-btn-small" id="conflict-undo">Rückgängig</button>
+                        <button class="pp-btn pp-btn-small pp-btn-danger" id="conflict-fix">Konflikte lösen</button>
+                        <button class="pp-iconbtn" id="conflict-close" aria-label="Hinweis schließen" data-icon="close"></button>
+                    </div>
                     <div class="pp-room-scroll" id="room-scroll">
                         <div class="pp-room-sizer" id="room-sizer">
                             <div class="classroom" id="classroom">
@@ -210,15 +218,15 @@
                 <div class="pp-menu-actions">
                     <button id="new-plan-btn"><span data-icon="plus"></span><span>Klasse anlegen</span></button>
                     <button id="new-plan-csv-btn"><span data-icon="listImport"></span><span>Klasse als Liste importieren</span></button>
-                    <button id="duplicate-plan-btn" class="pp-menu-gap"><span data-icon="copy"></span><span>Klasse duplizieren</span></button>
-                    <button id="demo-btn"><span data-icon="learn"></span><span>Demoklasse laden</span></button>
-                    <button id="import" class="pp-menu-gap"><span data-icon="open"></span><span>Klassen aus Datei öffnen</span></button>
-                    <button id="export-current"><span data-icon="save"></span><span>Klasse als Datei sichern</span></button>
-                    <button id="export" class="pp-menu-gap"><span data-icon="saveAll"></span><span>Alle Klassen als Datei sichern</span></button>
+                    <button id="duplicate-plan-btn"><span data-icon="copy"></span><span>Klasse duplizieren</span></button>
                 </div>
                 <ul class="pp-planlist" id="plan-list"></ul>
+
+                <h2>Sichern und öffnen</h2>
                 <div class="pp-menu-actions">
-                    <button id="delete-all-btn" class="is-danger"><span data-icon="trash"></span><span>Alle Klassen, Notizen und Fotos löschen …</span></button>
+                    <button id="export"><span data-icon="saveAll"></span><span>Alle Klassen als Datei sichern</span></button>
+                    <button id="export-current"><span data-icon="save"></span><span>Nur diese Klasse als Datei sichern</span></button>
+                    <button id="import"><span data-icon="open"></span><span>Klassen aus Datei öffnen</span></button>
                 </div>
 
                 <div id="security-section" hidden>
@@ -236,9 +244,6 @@
                         <button data-photos="on">An</button>
                         <button data-photos="off">Aus</button>
                     </div>
-                </div>
-                <div class="pp-menu-actions">
-                    <button id="clear-faces" class="is-danger"><span data-icon="trash"></span><span>Fotos dieser Klasse löschen</span></button>
                 </div>
 
                 <h2>Drucken</h2>
@@ -267,6 +272,11 @@
                 </div>
                 <div class="pp-accent-switch" id="accent-switch" role="group" aria-label="Farbthema"></div>
 
+                <h2>Hilfe</h2>
+                <div class="pp-menu-actions">
+                    <button id="demo-btn"><span data-icon="learn"></span><span>Demoklasse laden</span></button>
+                </div>
+
                 <h2>Über PlanPad</h2>
                 <p class="pp-about">PlanPad erstellt Sitzpläne direkt im Browser. Jede Klasse kann mehrere Sitzpläne haben
                     (z. B. „Normal“, „Gruppenarbeit“, „Prüfung“) – Notizen und Fotos gehören zu den SuS und gelten in allen
@@ -275,13 +285,20 @@
                 <p class="pp-about"><b>Schuljahresende:</b> Alle Klassen, Fotos, Notizen und Sicherungsdateien müssen am Ende des Schuljahres gelöscht werden. PlanPad erinnert einmal pro Schuljahr daran.</p>
                 <p class="pp-about">Tipp fürs iPad: Teilen → „Zum Home-Bildschirm“. Dann läuft PlanPad auch offline,
                     und Safari löscht die gespeicherten Daten nicht nach längerer Nichtnutzung.</p>
-                <p class="pp-version">Version 1.52.0 · Schrift: Atkinson Hyperlegible (SIL OFL)</p>
+                <div class="pp-danger-zone">
+                    <h2>Löschen</h2>
+                    <div class="pp-menu-actions">
+                        <button id="clear-faces" class="is-danger"><span data-icon="trash"></span><span>Fotos dieser Klasse löschen</span></button>
+                        <button id="delete-all-btn" class="is-danger"><span data-icon="trash"></span><span>Alle Klassen, Notizen und Fotos löschen …</span></button>
+                    </div>
+                </div>
+                <p class="pp-version">Version 1.53.0 · Schrift: Atkinson Hyperlegible (SIL OFL)</p>
             </div>
         </aside>
     </div>
 
-    <script src="planpad-lock.js?v=1.52.0"></script>
-    <script src="planpad.js?v=1.52.0"></script>
+    <script src="planpad-lock.js?v=1.53.0"></script>
+    <script src="planpad.js?v=1.53.0"></script>
 </body>
 
 </html>
